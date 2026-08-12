@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JHHS Dependents: Member Experience Prototypes</title>
+<style>
+:root{
+  --cream:#F7F1EB;
+  --white:#FFFFFF;
+  --charcoal:#1A0F08;
+  --orange:#E7651C;
+  --navy:#002D72;
+  --line:#E3DCD2;
+  --line-mid:#D3CABD;
+  --row-active:#EAE5DE;
+  --sand:#C9BFB4;
+  --text-3:#6F6558;
+  --warn-bg:#FBF3D8;
+  --warn-bar:#E7A11C;
+  --info-bar:#2B4C93;
+  --peach:#F6CA9E;
+  --green:#1E7A46;
+  --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--cream);color:var(--charcoal);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* ---------- view switching ---------- */
+.pv,.pvi,.pvf{display:none}
+body[data-screen="dash"] .pv.s-dash,
+body[data-screen="flow"] .pv.s-flow,
+body[data-screen="comp"] .pv.s-comp{display:block}
+body[data-tier="low"]  .pv.t-low,
+body[data-tier="med"]  .pv.t-med,
+body[data-tier="high"] .pv.t-high,
+body[data-acct="a"]    .pv.a-a,
+body[data-acct="b"]    .pv.a-b{display:block}
+body[data-tier="low"]  .pvi.t-low,
+body[data-tier="med"]  .pvi.t-med,
+body[data-tier="high"] .pvi.t-high,
+body[data-acct="a"]    .pvi.a-a,
+body[data-acct="b"]    .pvi.a-b{display:inline}
+body[data-tier="high"] .pvf.t-high{display:flex}
+body[data-screen="flow"] .pv.s-dash,body[data-screen="comp"] .pv.s-dash,
+body[data-screen="dash"] .pv.s-flow,body[data-screen="comp"] .pv.s-flow,
+body[data-screen="dash"] .pv.s-comp,body[data-screen="flow"] .pv.s-comp{display:none}
+
+/* ---------- prototype chrome ---------- */
+.pbar{position:sticky;top:0;z-index:200;background:#14110F;color:#E6DFD6;padding:11px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px}
+.pbar .ttl{font-family:var(--serif);font-size:16.5px;white-space:nowrap}
+.seg{display:flex;border:1px solid #3A342E;border-radius:2px;overflow:hidden}
+.seg button{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.04em;color:#B4ABA0;background:transparent;border:0;border-right:1px solid #3A342E;padding:7px 16px;cursor:pointer;min-height:32px;transition:background .12s,color .12s}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.seg button.on{background:#E6DFD6;color:#14110F}
+.plabel{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#7C7369}
+.pbar .right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#acctwrap{display:none;align-items:center;gap:10px}
+body[data-tier="low"][data-screen="dash"] #acctwrap,
+body[data-tier="med"][data-screen="dash"] #acctwrap{display:flex}
+
+.tierstrip{background:#EDE7DF;border-bottom:1px solid var(--line-mid);padding:16px 22px}
+.tierstrip .in{max-width:1180px;margin:0 auto}
+.tierstrip h4{font-family:var(--serif);font-weight:400;font-size:20px;letter-spacing:-.005em}
+.tierstrip p{font-size:13.5px;color:#463F37;max-width:820px;margin-top:4px;line-height:1.55}
+.glance{display:flex;gap:0;flex-wrap:wrap;margin-top:14px;border:1px solid var(--line-mid);border-radius:2px;background:var(--white)}
+.glance div{padding:9px 16px;border-right:1px solid var(--line-mid);flex:1 1 auto;min-width:180px}
+.glance div:last-child{border-right:0}
+.glance .gk{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.glance .gv{font-size:13.5px;font-weight:700;margin-top:3px}
+
+/* ---------- product chrome ---------- */
+.viewport{max-width:1180px;margin:0 auto;padding:0 22px 64px}
+.utility{padding:13px 0 11px}
+.utility .in{display:flex;align-items:center;justify-content:flex-end;gap:22px;font-size:14px}
+.utility a{color:var(--charcoal);text-decoration:none;display:flex;align-items:center;gap:7px}
+.utility a:hover{text-decoration:underline;text-underline-offset:3px}
+.ico{width:17px;height:17px;flex:0 0 auto;stroke:var(--charcoal);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.elig{border:1px solid var(--charcoal);border-radius:2px;padding:4px 11px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px}
+.elig .chk{width:15px;height:15px;border-radius:50%;background:var(--green);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.vr{width:1px;height:18px;background:var(--sand)}
+.caret{display:inline-block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--charcoal);vertical-align:middle;margin-left:6px}
+
+.navbar{background:var(--white);border-bottom:1px solid var(--line);margin:0 -22px;padding:0 22px}
+.navbar .in{max-width:1136px;margin:0 auto;display:flex;align-items:stretch;gap:32px;height:58px}
+.brand{display:flex;align-items:center;gap:18px;white-space:nowrap}
+.wordmark{font-family:var(--serif);font-size:25px;letter-spacing:-.018em;line-height:1}
+.eplogo{font-size:12px;font-weight:700;color:var(--navy);line-height:1.18;letter-spacing:.02em;max-width:126px}
+.navlinks{display:flex;align-items:stretch}
+.navlinks a{display:flex;align-items:center;padding:0 16px;font-size:15px;color:var(--charcoal);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-1px;transition:border-color .12s}
+.navlinks a:hover{border-bottom-color:var(--line-mid)}
+.navlinks a.on{font-weight:700;border-bottom-color:var(--orange)}
+
+h1{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1.06;letter-spacing:-.018em}
+h2{font-family:var(--serif);font-weight:400;font-size:33px;line-height:1.12;letter-spacing:-.012em}
+h3{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.18;letter-spacing:-.008em}
+.lede{font-size:16px;line-height:1.55}
+.sm{font-size:14px;line-height:1.5}
+.xs{font-size:12.5px;line-height:1.5}
+.mut{color:var(--text-3)}
+.b{font-weight:700}
+.cap{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+
+.btn{font-family:var(--sans);font-weight:700;font-size:16px;border-radius:9999px;border:1px solid var(--charcoal);background:var(--charcoal);color:#fff;cursor:pointer;padding:0 30px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:background .12s}
+.btn:hover{background:#000}
+.tlink{font-family:var(--sans);font-size:16px;color:var(--charcoal);background:none;border:0;cursor:pointer;padding:10px 6px}
+.tlink:hover{text-decoration:underline;text-underline-offset:3px}
+a.ul{color:var(--charcoal);text-decoration:underline;text-underline-offset:2px}
+
+.card{background:var(--white);border:1px solid var(--line);border-radius:3px}
+.pad{padding:28px 32px 32px}
+.pad-sm{padding:20px 22px}
+.box{border:1px solid var(--charcoal);border-radius:3px;padding:17px 19px}
+.hr{height:1px;background:var(--line);border:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:46px;align-items:start}
+@media(max-width:1020px){.cols{grid-template-columns:1fr;gap:34px}}
+
+.banner{display:flex;gap:16px;padding:18px 20px 18px 28px;border-radius:2px;position:relative;font-size:15px;line-height:1.5}
+.banner:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px}
+.bn-warn{background:var(--warn-bg)}
+.bn-warn:before{background:var(--warn-bar)}
+.bn-info{background:var(--white);border:1px solid var(--line)}
+.bn-info:before{background:var(--info-bar)}
+.bn-ctx{background:var(--white);border:1px solid var(--charcoal)}
+.bn-ctx:before{background:var(--charcoal)}
+.banner .bx{margin-left:auto;background:none;border:0;font-size:17px;line-height:1;cursor:pointer;color:var(--charcoal);align-self:flex-start;padding:2px 0 0 8px}
+
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{font-family:var(--sans);font-size:15px;color:var(--charcoal);background:none;border:0;border-bottom:4px solid transparent;padding:17px 21px;cursor:pointer;margin-bottom:-1px;transition:border-color .12s}
+.tabs button:hover{border-bottom-color:var(--line-mid)}
+.tabs button.on{font-weight:700;border-bottom-color:var(--orange)}
+
+.reqbox{border:1px solid var(--line);border-radius:3px;padding:24px 26px}
+.res-h{margin-bottom:16px}
+.res-h .rule{height:1px;background:var(--sand);margin-top:12px}
+.rescard{display:flex;align-items:center;gap:16px;background:var(--white);border:1px solid var(--line);border-radius:3px;padding:18px 20px;margin-bottom:12px;text-decoration:none;color:var(--charcoal);transition:border-color .12s}
+.rescard:hover{border-color:var(--sand)}
+.rescard .rl{font-weight:700;font-size:15.5px;line-height:1.28}
+.rescard .arw{margin-left:auto;font-size:17px}
+.ricon{width:34px;height:26px;flex:0 0 auto;border:1.4px solid var(--charcoal);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:12px}
+
+.peachcard{background:var(--peach);border-radius:3px;padding:28px 26px}
+.peachcard .wm{font-family:var(--serif);font-size:30px;line-height:1;margin-bottom:10px}
+.peachcard .h{font-family:var(--serif);font-size:25px;line-height:1.16;margin-bottom:14px;letter-spacing:-.008em}
+
+.dl{border-top:1px solid var(--line)}
+.dl .r{display:flex;justify-content:space-between;gap:22px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dl .r dt{color:var(--text-3)}
+.dl .r dd{font-weight:700;text-align:right}
+.amt{font-family:var(--serif);font-weight:400;letter-spacing:-.012em}
+
+.split{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--charcoal);border-radius:3px;overflow:hidden}
+@media(max-width:720px){.split{grid-template-columns:1fr}}
+.split .p{padding:22px}
+.split .p+.p{border-left:1px solid var(--charcoal)}
+@media(max-width:720px){.split .p+.p{border-left:0;border-top:1px solid var(--charcoal)}}
+.split .p.me{background:var(--cream)}
+.split .who{font-size:14.5px;font-weight:700;margin-bottom:3px}
+.split .hid{font-size:12.5px;color:var(--text-3);margin-bottom:16px}
+.split .val{font-family:var(--serif);font-size:33px;line-height:1;letter-spacing:-.015em}
+.split .n{font-size:13px;color:var(--text-3);margin-top:8px}
+.stat{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--charcoal);border-radius:2px;padding:4px 10px;margin-top:15px}
+.stat.ok{background:var(--charcoal);color:#fff}
+.stat.flat{margin-top:0}
+
+.flowhead{border-bottom:1px solid var(--line);padding:24px 0;position:relative;text-align:center}
+.flowhead .ft{font-family:var(--serif);font-size:38px;line-height:1;letter-spacing:-.015em}
+.flowhead .fx{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:16px}
+.flowcols{display:grid;grid-template-columns:310px minmax(0,1fr);gap:48px;align-items:start;padding-top:32px}
+@media(max-width:900px){.flowcols{grid-template-columns:1fr;gap:28px}}
+.rail{background:var(--white);border:1px solid var(--line);border-radius:3px;padding:14px 0}
+.rail .s{display:flex;align-items:center;gap:14px;padding:12px 22px;font-size:15.5px}
+.rail .s.on{background:var(--row-active);font-weight:700;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rail .s .rd{width:17px;height:17px;border-radius:50%;border:2px solid var(--charcoal);flex:0 0 auto}
+.rail .s.on .rd{background:var(--charcoal)}
+.rail .s.new .rd{border-style:dashed}
+.rail .div{height:1px;background:var(--line);margin:14px 0}
+.rail .sum{padding:10px 22px 16px;font-size:15.5px}
+.railkey{font-size:12px;color:var(--text-3);padding:12px 4px 0;line-height:1.5}
+
+.flowcard{background:var(--white);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.prog{height:9px;background:var(--sand);border-bottom:1px solid var(--charcoal)}
+.prog i{display:block;height:100%;background:var(--orange)}
+.flowbody{padding:36px 44px 48px}
+.reqnote{text-align:right;font-size:14px;padding:15px 44px 0}
+.flowfoot{border-top:1px solid var(--line);padding:22px 44px;display:flex;align-items:center;gap:14px}
+.flowfoot .sp{flex:1 1 auto}
+@media(max-width:640px){.flowbody{padding:26px 22px 32px}.reqnote,.flowfoot{padding-left:22px;padding-right:22px}}
+.field{margin-top:24px}
+.field label{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.inp{background:var(--cream);border:1px solid var(--charcoal);border-radius:3px;height:44px;padding:0 34px 0 12px;font-family:var(--sans);font-size:15px;color:var(--charcoal);width:330px;max-width:100%;
+  -webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--charcoal) 50%),linear-gradient(135deg,var(--charcoal) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.chkrow{display:flex;gap:15px;align-items:flex-start;font-size:15px;line-height:1.55;padding:15px 0}
+.chkbox{width:19px;height:19px;border:2px solid var(--charcoal);border-radius:2px;flex:0 0 auto;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:12px;background:var(--charcoal);color:#fff}
+.chkbox.empty{background:transparent;color:transparent}
+
+.deptabs{display:flex;border:1px solid var(--charcoal);border-radius:3px;overflow:hidden;margin-bottom:28px}
+@media(max-width:600px){.deptabs{flex-direction:column}}
+.deptabs button{flex:1 1 0;font-family:var(--sans);background:var(--white);border:0;border-right:1px solid var(--charcoal);padding:16px 19px;cursor:pointer;text-align:left;color:var(--charcoal)}
+.deptabs button:last-child{border-right:0}
+@media(max-width:600px){.deptabs button{border-right:0;border-bottom:1px solid var(--charcoal)}.deptabs button:last-child{border-bottom:0}}
+.deptabs button.on{background:var(--charcoal);color:#fff}
+.deptabs .dn{font-weight:700;font-size:15.5px}
+.deptabs .dm{font-size:12.5px;opacity:.75;margin-top:3px}
+
+.meter{height:12px;background:var(--cream);border:1px solid var(--charcoal);border-radius:2px;overflow:hidden;margin:13px 0 9px}
+.meter i{display:block;height:100%;background:var(--orange)}
+
+/* ---------- annotations ---------- */
+.anno{margin:18px 0;padding:0;border:1px dashed var(--charcoal);border-radius:2px;font-size:13.5px;line-height:1.6;background:rgba(255,255,255,.5)}
+.anno .k{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-3);padding:12px 18px 10px;border-bottom:1px dashed var(--line-mid)}
+.anno .body{padding:6px 18px 14px}
+.arow{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+@media(max-width:620px){.arow{grid-template-columns:1fr;gap:3px}}
+.al{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:700;padding-top:3px}
+.al.add{color:#1E5C34}
+.al.chg{color:#A8460F}
+.al.same{color:var(--text-3)}
+.al.ops{color:#7A2020}
+.al.dep{color:#2B4C93}
+.annowrap{display:none}
+body.notes .annowrap{display:block}
+.annonote{display:none;background:#14110F;color:#E6DFD6;padding:10px 22px;font-size:12.5px;letter-spacing:.02em}
+body.notes .annonote{display:block}
+
+/* ---------- comparison ---------- */
+.comp{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--charcoal);font-size:14px}
+.comp th,.comp td{border:1px solid var(--line);padding:14px 16px;vertical-align:top;text-align:left;line-height:1.5}
+.comp thead th{border-bottom:1px solid var(--charcoal);background:var(--white);font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:-.008em}
+.comp thead th .th-sub{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);font-weight:700;margin-bottom:5px}
+.comp tbody th{font-weight:700;font-size:13px;width:180px;background:var(--cream);color:var(--charcoal)}
+.comp td.today{background:#F4F0EA;color:#5C5348}
+.comp .grp th{background:var(--charcoal);color:#F7F1EB;font-family:var(--serif);font-weight:400;font-size:17px;letter-spacing:.005em;padding:11px 16px}
+body[data-tier="low"]  .comp .c-low,
+body[data-tier="med"]  .comp .c-med,
+body[data-tier="high"] .comp .c-high{background:#FDF3EC;box-shadow:inset 3px 0 0 var(--orange),inset -3px 0 0 var(--orange)}
+.comp .num{font-family:var(--serif);font-size:19px;letter-spacing:-.01em;display:block;margin-bottom:2px}
+.compwrap{overflow-x:auto;border-radius:3px}
+.comp-note{font-size:13px;color:var(--text-3);margin-top:16px;max-width:900px;line-height:1.6}
+
+.stack>*+*{margin-top:24px}
+.stack-sm>*+*{margin-top:15px}
+.foot{background:var(--charcoal);margin-top:64px;padding:44px 22px}
+.foot .in{max-width:1136px;margin:0 auto;font-family:var(--serif);font-size:60px;line-height:1;letter-spacing:-.025em;color:#F7F1EB}
+.disclaim{max-width:1180px;margin:0 auto;padding:24px 22px 44px;font-size:12.5px;line-height:1.65;color:var(--text-3)}
+</style>
+</head>
+<body data-screen="dash" data-tier="low" data-acct="a">
+
+<div class="pbar">
+  <div class="ttl">JHHS Dependents: Member Experience</div>
+  <span class="plabel">Tier</span>
+  <div class="seg" id="tierseg">
+    <button class="on" data-tier="low">Low</button><button data-tier="med">Medium</button><button data-tier="high">High</button>
+  </div>
+  <span class="plabel">Screen</span>
+  <div class="seg" id="scrseg">
+    <button class="on" data-screen="dash">Reimbursements</button><button data-screen="flow">Request flow</button><button data-screen="comp">Compare all</button>
+  </div>
+  <div class="right">
+    <div id="acctwrap">
+      <span class="plabel">Signed in</span>
+      <div class="seg" id="acctseg"><button class="on" data-acct="a">Maria</button><button data-acct="b">David</button></div>
+    </div>
+    <div class="seg"><button id="notesBtn">Annotations</button></div>
+  </div>
+</div>
+<div class="annonote">Annotations on. Each block reads: what changes from today, what is added, what stays the same, and what Operations has to carry.</div>
+
+<div class="tierstrip"><div class="in">
+  <div class="pv t-low">
+    <h4>Low: wayfinding only</h4>
+    <p>Keep the current account model. Unblock the second parent, tell the member clearly which account they are in, and rewrite the attestation that currently forbids a second parent submitting. Guild Operations carries the linking and reconciliation by hand.</p>
+    <div class="glance">
+      <div><div class="gk">Member effort per term</div><div class="gv">2 submissions, 6 uploads</div></div>
+      <div><div class="gk">Guild ops, recurring</div><div class="gv">High, scales with population</div></div>
+      <div><div class="gk">JHHS side change</div><div class="gv">None</div></div>
+      <div><div class="gk">Duplicate payment control</div><div class="gv">Manual review</div></div>
+    </div>
+  </div>
+  <div class="pv t-med">
+    <h4>Medium: parent submitting, linked household</h4>
+    <p>Still two accounts, but Guild finds the second eligible parent automatically from the eligibility file, shows both halves of the reimbursement, and shares documents across the household. Operations moves from handling every case to handling exceptions.</p>
+    <div class="glance">
+      <div><div class="gk">Member effort per term</div><div class="gv">2 submissions, 4 uploads</div></div>
+      <div><div class="gk">Guild ops, recurring</div><div class="gv">Bounded, exceptions only</div></div>
+      <div><div class="gk">JHHS side change</div><div class="gv">None</div></div>
+      <div><div class="gk">Duplicate payment control</div><div class="gv">System flagged, human approved</div></div>
+    </div>
+  </div>
+  <div class="pv t-high">
+    <h4>High: full dependent experience</h4>
+    <p>The parent owns the account and dependents sit inside it. One submission produces two payment obligations, so a duplicate cannot be created. This is the only tier that requires a change on the JHHS side, because payroll receives two payment records for one expense.</p>
+    <div class="glance">
+      <div><div class="gk">Member effort per term</div><div class="gv">1 submission, 3 uploads</div></div>
+      <div><div class="gk">Guild ops, recurring</div><div class="gv">None</div></div>
+      <div><div class="gk">JHHS side change</div><div class="gv">Payroll file ingestion</div></div>
+      <div><div class="gk">Duplicate payment control</div><div class="gv">Impossible by design</div></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="viewport">
+
+<!-- ==================== COMPARE ==================== -->
+<div class="pv s-comp">
+  <div style="padding:40px 0 8px">
+    <h1>How the three tiers differ</h1>
+    <p class="lede" style="margin-top:14px;max-width:780px">Read across each row. The first column is how the benefit works today, so each tier can be read as a change from a known starting point. The selected tier is highlighted.</p>
+  </div>
+
+  <div class="compwrap" style="margin-top:28px">
+  <table class="comp">
+    <thead>
+      <tr>
+        <th style="width:180px"></th>
+        <th style="width:22%"><span class="th-sub">Baseline</span>Today</th>
+        <th class="c-low" style="width:26%"><span class="th-sub">Tier 1</span>Low</th>
+        <th class="c-med" style="width:26%"><span class="th-sub">Tier 2</span>Medium</th>
+        <th class="c-high" style="width:26%"><span class="th-sub">Tier 3</span>High</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr class="grp"><th colspan="5">Account and submission</th></tr>
+      <tr>
+        <th>Account model</th>
+        <td class="today">One account per dependent. The parent who authenticates becomes the sole payment recipient.</td>
+        <td class="c-low">Unchanged. A second account is permitted for the same dependent, one per parent.</td>
+        <td class="c-med">Unchanged. Two accounts, now recognised by Guild as a linked pair.</td>
+        <td class="c-high">Inverted. The parent owns the account and each dependent is a profile inside it.</td>
+      </tr>
+      <tr>
+        <th>Who submits</th>
+        <td class="today">The dependent, from the dependent account. In practice a parent usually does it on their behalf.</td>
+        <td class="c-low">Unchanged. Each parent signs in to the dependent account tied to their own Hopkins ID.</td>
+        <td class="c-med">The parent submits from a parent context. The dependent submitting path stays available.</td>
+        <td class="c-high">The parent submits once for the household. The dependent submitting path stays available.</td>
+      </tr>
+      <tr>
+        <th>Submissions per term</th>
+        <td class="today"><span class="num">1</span>Only one parent can ever be paid.</td>
+        <td class="c-low"><span class="num">2</span>Fully independent and unaware of each other.</td>
+        <td class="c-med"><span class="num">2</span>Linked, and reviewed together.</td>
+        <td class="c-high"><span class="num">1</span>Produces both reimbursements.</td>
+      </tr>
+      <tr>
+        <th>Document uploads per term</th>
+        <td class="today"><span class="num">3</span>Bill, transcript, proof of payment.</td>
+        <td class="c-low"><span class="num">6</span>Each parent uploads the identical set.</td>
+        <td class="c-med"><span class="num">4</span>Shared bill and transcript, plus one proof of payment each.</td>
+        <td class="c-high"><span class="num">3</span>One set for the household.</td>
+      </tr>
+
+      <tr class="grp"><th colspan="5">Identifying the second parent</th></tr>
+      <tr>
+        <th>How Guild knows</th>
+        <td class="today">It does not. There is no concept of a second eligible parent.</td>
+        <td class="c-low">Guild Operations works it out by hand from the eligibility file each cycle.</td>
+        <td class="c-med">Derived automatically: the same dependent appearing under two Hopkins IDs.</td>
+        <td class="c-high">Derived automatically, and held as a first class household relationship.</td>
+      </tr>
+      <tr>
+        <th>Does JHHS need to supply a list</th>
+        <td class="today">Not applicable.</td>
+        <td class="c-low">No. Guild Operations derives the households manually each cycle.</td>
+        <td class="c-med">No.</td>
+        <td class="c-high">No.</td>
+      </tr>
+
+      <tr class="grp"><th colspan="5">Payment</th></tr>
+      <tr>
+        <th>How each parent is paid</th>
+        <td class="today">One parent only. The other receives nothing.</td>
+        <td class="c-low">Two separate requests generate two separate payments.</td>
+        <td class="c-med">Two separate requests, reconciled against one tuition figure before payment.</td>
+        <td class="c-high">One approved expense generates two payment obligations against two employee records.</td>
+      </tr>
+      <tr>
+        <th>Duplicate payment prevention</th>
+        <td class="today">Attestation, and the fact that a second submission is impossible.</td>
+        <td class="c-low">Attestation plus manual reconciliation by Guild Operations before payment.</td>
+        <td class="c-med">System flags the pair, a reviewer approves both halves together.</td>
+        <td class="c-high">Structurally impossible. There is no second submission to reconcile.</td>
+      </tr>
+      <tr>
+        <th>Attestation rewrite needed</th>
+        <td class="today">Current wording forbids a second parent submitting.</td>
+        <td class="c-low">Yes, required.</td>
+        <td class="c-med">Yes, required.</td>
+        <td class="c-high">Yes, required.</td>
+      </tr>
+
+      <tr class="grp"><th colspan="5">Operational load</th></tr>
+      <tr>
+        <th>Guild Operations, recurring</th>
+        <td class="today">None for this scenario, because it is blocked entirely.</td>
+        <td class="c-low"><b>High.</b> Every cycle: identify households, permit the second account, reconcile both requests before payment. Grows linearly with the population.</td>
+        <td class="c-med"><b>Bounded.</b> Exceptions only: unmatched name spellings, malformed Hopkins IDs, mid year eligibility changes. Volume does not track population size.</td>
+        <td class="c-high"><b>None recurring.</b> The cost is front loaded into the build.</td>
+      </tr>
+      <tr>
+        <th>Member support burden</th>
+        <td class="today">High already. Around nine in ten contacts come from parents, against an interface built for dependents.</td>
+        <td class="c-low">Higher than today. Two unlinked accounts per dependent, and reps cannot see they relate.</td>
+        <td class="c-med">Lower. A rep sees both halves of the household on one screen.</td>
+        <td class="c-high">Lowest. One record per household per term.</td>
+      </tr>
+      <tr>
+        <th>JHHS side change</th>
+        <td class="today">None.</td>
+        <td class="c-low">None.</td>
+        <td class="c-med">None.</td>
+        <td class="c-high"><b>Yes.</b> Payroll must ingest two payment records for a single expense. This is the only tier that asks anything of JHHS.</td>
+      </tr>
+
+      <tr class="grp"><th colspan="5">Dependencies and risk</th></tr>
+      <tr>
+        <th>Key dependency</th>
+        <td class="today">Not applicable.</td>
+        <td class="c-low">Identity confirming the duplicate account guard can be relaxed for this employer.</td>
+        <td class="c-med">Normalising the dependent name key, and correcting malformed Hopkins IDs at source.</td>
+        <td class="c-high">Payments confirming one expense can create two obligations, and JHHS accepting the file change.</td>
+      </tr>
+      <tr>
+        <th>What it does not solve</th>
+        <td class="today">The second parent has no path at all.</td>
+        <td class="c-low">Both parents still do everything twice. Duplicate risk is held by people, not the system.</td>
+        <td class="c-med">Two accounts still exist, and a reviewer still approves the pair by hand.</td>
+        <td class="c-high">No remaining member experience gap identified for this scenario.</td>
+      </tr>
+      <tr>
+        <th>Reuse beyond JHHS</th>
+        <td class="today">Not applicable.</td>
+        <td class="c-low">None. This is employer specific configuration and manual process.</td>
+        <td class="c-med">Partial. Household detection is reusable for any dependent employer.</td>
+        <td class="c-high">Full. Produces a dependent experience Guild does not have today, applicable to any employer offering a dependent benefit.</td>
+      </tr>
+
+    </tbody>
+  </table>
+  </div>
+
+  <p class="comp-note">Two rows are unresolved and shown as placeholders until Guild answers them internally: whether both parents draw against one annual cap per dependent or two independent caps, and the effort and cost estimate per tier. Both change how these columns should be read.</p>
+</div>
+
+<!-- ==================== REIMBURSEMENTS ==================== -->
+<div class="pv s-dash">
+
+  <div class="utility"><div class="in">
+    <a href="#"><svg class="ico" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10.5V15c0 1.1 2.2 2 5 2s5-.9 5-2v-4.5"/></svg>Go to school</a>
+    <a href="#"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.2 0-2.1.6-2.1 1.6 0 2.2 4.3 1.2 4.3 3.4 0 1-.9 1.7-2.2 1.7-1.1 0-1.9-.5-2.3-1.3"/></svg>Get reimbursed</a>
+    <a href="#"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.2 2.4 3.3 5.4 3.3 8.5S14.2 18.1 12 20.5c-2.2-2.4-3.3-5.4-3.3-8.5S9.8 5.9 12 3.5z"/></svg>EN<span class="caret"></span></a>
+    <span class="elig"><span class="chk">&#10003;</span>You&rsquo;re eligible</span>
+    <span class="vr"></span>
+    <a href="#" class="b"><span class="pvi t-low">Hi Sofia!</span><span class="pvi t-med">Hi Maria!</span><span class="pvi t-high">Hi Maria!</span><span class="caret"></span></a>
+  </div></div>
+
+  <div class="navbar"><div class="in">
+    <div class="brand">
+      <div class="wordmark">Guild</div>
+      <div class="eplogo">JOHNS HOPKINS<br>HEALTH SYSTEM</div>
+    </div>
+    <nav class="navlinks">
+      <a href="#">Home</a>
+      <a href="#" class="pvf t-high">Household<span class="caret"></span></a>
+      <a href="#">School<span class="caret"></span></a>
+      <a href="#" class="on">Funding<span class="caret"></span></a>
+      <a href="#">Resources<span class="caret"></span></a>
+    </nav>
+  </div></div>
+
+  <div style="display:flex;align-items:center;gap:24px;padding:40px 0 26px;flex-wrap:wrap">
+    <h1 class="pv t-low">Reimbursements</h1>
+    <h1 class="pv t-med">Reimbursements</h1>
+    <h1 class="pv t-high">Your household</h1>
+    <div style="flex:1 1 auto"></div>
+    <button class="btn">New Request</button>
+  </div>
+
+  <div class="cols">
+    <div class="stack">
+
+      <!-- ===== LOW ===== -->
+      <div class="pv t-low stack">
+
+        <div class="annowrap"><div class="anno">
+          <span class="k">Low tier, Reimbursements screen</span>
+          <div class="body">
+            <div class="arow"><span class="al chg">Changed</span><div>The attestation forbidding a second parent from submitting. The account creation copy stating a dependent connects to only one parent. The duplicate account guard, relaxed so a second account can exist against the same dependent.</div></div>
+            <div class="arow"><span class="al add">Added</span><div>A persistent context banner naming the account holder, the connected parent and the Account ID. A warning telling the member that the other parent must submit separately.</div></div>
+            <div class="arow"><span class="al same">Unchanged</span><div>Account model, authentication questions, eligibility rules, the three step submission process, and the one recipient per account payment model.</div></div>
+            <div class="arow"><span class="al ops">Ops lift</span><div><b>Guild, every file cycle.</b> Identify dual parent households by hand, permit the second account, then reconcile both requests before payment so the same expense is not paid twice. Volume grows linearly with the size of the dual parent population. <b>JHHS: none.</b></div></div>
+            <div class="arow"><span class="al dep">Depends on</span><div>Identity confirming the duplicate account guard can be relaxed for a single employer without weakening it everywhere else.</div></div>
+          </div>
+        </div></div>
+
+        <div class="banner bn-ctx pv a-a"><div>You&rsquo;re in <b>Sofia Alvarez&rsquo;s</b> account, connected to <b>Maria Alvarez</b> (Hopkins ID &bull;&bull;&bull;&bull;4821).<br><span class="sm mut">Account ID GLD-7734902. Give this to Guild support if you call.</span></div></div>
+        <div class="banner bn-ctx pv a-b"><div>You&rsquo;re in <b>Sofia Alvarez&rsquo;s</b> account, connected to <b>David Alvarez</b> (Hopkins ID &bull;&bull;&bull;&bull;9137).<br><span class="sm mut">Account ID GLD-7734911. Give this to Guild support if you call.</span></div></div>
+
+        <div class="banner bn-warn pv a-a"><div>Sofia&rsquo;s other eligible parent, <b>David Alvarez</b>, must submit a separate request from his own account to receive his 50%. He will need to upload the same tuition bill, transcript and proof of payment again, because Guild cannot see the two requests as related.</div><button class="bx" aria-label="Dismiss">&#10005;</button></div>
+        <div class="banner bn-warn pv a-b"><div><b>Maria Alvarez</b> has already submitted for this term from her own account. Guild cannot show you that from here. To receive your 50%, upload the same tuition bill, transcript and proof of payment again.</div><button class="bx" aria-label="Dismiss">&#10005;</button></div>
+
+        <div class="card">
+          <div class="tabs"><button class="on">Active</button><button>Approved</button><button>Closed</button></div>
+          <div class="pad stack">
+            <div><h2>Active requests</h2><p class="lede" style="margin-top:12px">These requests are either under review or require action from you.</p></div>
+            <div class="reqbox">
+              <h3 class="pv a-a">Reimbursement request ID: 71539</h3>
+              <h3 class="pv a-b">Reimbursement request ID: 71544</h3>
+              <p class="sm" style="margin-top:11px">Created on: 8/22/26</p>
+              <p class="sm">Towson University</p>
+              <div class="box" style="margin-top:19px"><span class="b">Request under review</span></div>
+              <dl class="dl" style="margin-top:22px">
+                <div class="r"><dt>Eligible tuition and mandatory fees</dt><dd class="amt" style="font-size:18px">$12,400.00</dd></div>
+                <div class="r pv a-a"><dt>Your reimbursement, Maria Alvarez, 50%</dt><dd class="amt" style="font-size:20px">$6,200.00</dd></div>
+                <div class="r pv a-b"><dt>Your reimbursement, David Alvarez, 50%</dt><dd class="amt" style="font-size:20px">$6,200.00</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="annowrap"><div class="anno">
+          <span class="k">Request card at Low</span>
+          <div class="body"><div class="arow" style="border:0"><span class="al same">Unchanged</span><div>Nothing about the request itself changes at Low. Switching between Maria and David above shows two request IDs and two identical document sets. Neither screen surfaces the existence of the other.</div></div></div>
+        </div></div>
+      </div>
+
+      <!-- ===== MEDIUM ===== -->
+      <div class="pv t-med stack">
+
+        <div class="annowrap"><div class="anno">
+          <span class="k">Medium tier, Reimbursements screen</span>
+          <div class="body">
+            <div class="arow"><span class="al chg">Changed</span><div>Where the parent submits from, now a parent context rather than the dependent&rsquo;s login. Documents move from account scoped to household scoped. The attestation, as at every tier.</div></div>
+            <div class="arow"><span class="al add">Added</span><div>Automatic detection of the second eligible parent from the eligibility file. A linked household banner. Document reuse across the pair. A reviewer view that shows both halves together.</div></div>
+            <div class="arow"><span class="al same">Unchanged</span><div>Two accounts still exist and two submissions still happen. Eligibility, PlanSource&rsquo;s role, the authentication questions, and the dependent submitting path.</div></div>
+            <div class="arow"><span class="al ops">Ops lift</span><div><b>Guild, exceptions only.</b> Detection runs on every file delivery. Operations handles exceptions only: name spellings that do not match across the two parent records, malformed Hopkins IDs, and households whose eligibility changes mid term. A reviewer approves both halves in a single action. <b>JHHS: none.</b></div></div>
+            <div class="arow"><span class="al dep">Depends on</span><div>Normalising the dependent name key so the two rows reliably match, and getting the malformed Hopkins IDs corrected at source.</div></div>
+          </div>
+        </div></div>
+
+        <div class="card pad-sm" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+          <span class="sm b">Submitting for</span>
+          <select class="inp" style="width:auto;min-width:260px" aria-label="Select dependent"><option>Sofia Alvarez, my dependent</option><option>Marcus Alvarez, my dependent</option></select>
+          <span class="xs mut">Sofia can also sign in and submit for herself.</span>
+        </div>
+
+        <div class="banner bn-info"><div><b>Linked household.</b> <span class="pvi a-a">David Alvarez</span><span class="pvi a-b">Maria Alvarez</span> is also eligible for Sofia. That reimbursement is calculated and paid separately, so you do not need to coordinate.</div></div>
+
+        <div class="card">
+          <div class="tabs"><button class="on">Active</button><button>Approved</button><button>Closed</button></div>
+          <div class="pad stack">
+            <div><h2>Active requests</h2><p class="lede" style="margin-top:12px">These requests are either under review or require action from you.</p></div>
+            <div class="reqbox">
+              <h3>Reimbursement request ID: 71539</h3>
+              <p class="sm" style="margin-top:11px">Created on: 8/22/26 &middot; Towson University &middot; Fall 2026</p>
+              <p class="sm">For Sofia Alvarez</p>
+              <dl class="dl" style="margin-top:20px">
+                <div class="r"><dt>Eligible tuition and mandatory fees</dt><dd class="amt" style="font-size:18px">$12,400.00</dd></div>
+              </dl>
+              <p class="cap" style="margin:24px 0 11px">How this term is reimbursed</p>
+              <div class="split">
+                <div class="p me">
+                  <div class="who"><span class="pvi a-a">Maria Alvarez (you)</span><span class="pvi a-b">Maria Alvarez</span></div>
+                  <div class="hid">Hopkins ID &bull;&bull;&bull;&bull;4821</div>
+                  <div class="val">$6,200.00</div>
+                  <div class="n">50% reimbursement<br>Paid on Maria&rsquo;s paycheck</div>
+                  <span class="stat ok">Submitted</span>
+                </div>
+                <div class="p">
+                  <div class="who"><span class="pvi a-a">David Alvarez</span><span class="pvi a-b">David Alvarez (you)</span></div>
+                  <div class="hid">Hopkins ID &bull;&bull;&bull;&bull;9137</div>
+                  <div class="val">$6,200.00</div>
+                  <div class="n">50% reimbursement<br>Paid on David&rsquo;s paycheck</div>
+                  <span class="stat">Not yet submitted</span>
+                </div>
+              </div>
+              <div class="box" style="margin-top:22px"><p class="sm"><b>Documents are shared across this household.</b> The tuition bill and transcript uploaded for this term are available to both parents. The second parent only needs to add their own proof of payment.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="annowrap"><div class="anno">
+          <span class="k">The cap question this screen cannot answer yet</span>
+          <div class="body"><div class="arow" style="border:0"><span class="al dep">Unresolved</span><div>This shows each parent drawing 50% of the same tuition. It does not show whether both draw against <em>one</em> $34,335 cap for Sofia or against <em>two independent</em> caps, because Guild&rsquo;s own documentation currently supports both readings. That is open question 1 for JHHS, and the answer changes this module and the funding card at High.</div></div></div>
+        </div></div>
+      </div>
+
+      <!-- ===== HIGH ===== -->
+      <div class="pv t-high stack">
+
+        <div class="annowrap"><div class="anno">
+          <span class="k">High tier, Household screen</span>
+          <div class="body">
+            <div class="arow"><span class="al chg">Changed</span><div>Account ownership inverts: the parent owns the account and the dependent becomes a profile inside it. One approved expense now produces two payment obligations. The reimbursement file carries two payment records against two employee IDs for a single expense.</div></div>
+            <div class="arow"><span class="al add">Added</span><div>A household view, a dependent switcher, native reimbursement splitting, and per dependent funding visible across both parents in one place.</div></div>
+            <div class="arow"><span class="al same">Unchanged</span><div>Eligibility and PlanSource&rsquo;s role. The dependent submitting path, preserved as its own entry point. The separation between Global and Grow.</div></div>
+            <div class="arow"><span class="al ops">Ops lift</span><div><b>Guild: none recurring.</b> Cost is front loaded into the build. <b>JHHS: a one time payroll change.</b> A single expense arrives as two payment records against two employee IDs, so ingestion has to change. This is the only tier that requires a change on the JHHS side.</div></div>
+            <div class="arow"><span class="al dep">Depends on</span><div>Payments confirming one approved expense can generate two obligations against two employee records, and JHHS agreeing to the reimbursement file change.</div></div>
+          </div>
+        </div></div>
+
+        <div class="deptabs">
+          <button class="on"><div class="dn">Sofia Alvarez</div><div class="dm">Towson University &middot; Fall 2026 in progress</div></button>
+          <button><div class="dn">Marcus Alvarez</div><div class="dm">Eligible &middot; no active request</div></button>
+        </div>
+
+        <div class="card">
+          <div class="tabs"><button class="on">Active</button><button>Approved</button><button>Closed</button></div>
+          <div class="pad stack">
+            <div><h2>Fall 2026 for Sofia Alvarez</h2><p class="lede" style="margin-top:12px">Submitted 8/22/26 &middot; approved 9/4/26 &middot; request ID 71539.</p></div>
+            <div class="reqbox">
+              <dl class="dl">
+                <div class="r"><dt>Learning provider</dt><dd>Towson University</dd></div>
+                <div class="r"><dt>Program</dt><dd>B.S. Nursing</dd></div>
+                <div class="r"><dt>Term</dt><dd>Aug 24 to Dec 18, 2026</dd></div>
+                <div class="r"><dt>Documents</dt><dd>3 files, submitted once</dd></div>
+                <div class="r"><dt>Eligible tuition and mandatory fees</dt><dd class="amt" style="font-size:18px">$12,400.00</dd></div>
+              </dl>
+              <p class="cap" style="margin:26px 0 11px">Reimbursement split</p>
+              <div class="split">
+                <div class="p me"><div class="who">Maria Alvarez (you)</div><div class="hid">Hopkins ID &bull;&bull;&bull;&bull;4821</div><div class="val">$6,200.00</div><div class="n">50% reimbursement<br>Paid on Maria&rsquo;s Sept 26 paycheck</div><span class="stat ok">Scheduled</span></div>
+                <div class="p"><div class="who">David Alvarez</div><div class="hid">Hopkins ID &bull;&bull;&bull;&bull;9137</div><div class="val">$6,200.00</div><div class="n">50% reimbursement<br>Paid on David&rsquo;s Sept 26 paycheck</div><span class="stat ok">Scheduled</span></div>
+              </div>
+              <div class="box" style="margin-top:22px"><p class="sm"><b>Sofia&rsquo;s tuition is covered in full.</b> One request, one set of documents. Guild split the approved amount into two payment obligations so each parent is reimbursed on their own paycheck.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="annowrap"><div class="anno">
+          <span class="k">Reconciliation across the three tiers</span>
+          <div class="body"><div class="arow" style="border:0"><span class="al ops">Ops</span><div>At Low and Medium there are two requests per household per term, so a reconciliation step exists in both. At High there is one request with two recipients, so no reconciliation step exists. This is why High carries no recurring Operations line.</div></div></div>
+        </div></div>
+      </div>
+
+    </div>
+
+    <!-- ===== RIGHT RAIL ===== -->
+    <div>
+      <div class="pv t-high" style="margin-bottom:28px">
+        <div class="res-h"><h3>Funding</h3><div class="rule"></div></div>
+        <div class="card pad-sm">
+          <p class="cap mut">Sofia Alvarez, 2026</p>
+          <p class="amt" style="font-size:30px;margin-top:7px">$28,135.00</p>
+          <p class="sm mut">remaining of $34,335.00</p>
+          <div class="meter"><i style="width:18%"></i></div>
+          <p class="xs mut">$6,200.00 used this year</p>
+          <hr class="hr" style="margin:22px 0">
+          <p class="cap mut">Marcus Alvarez, 2026</p>
+          <p class="amt" style="font-size:30px;margin-top:7px">$34,335.00</p>
+          <p class="sm mut">full amount available</p>
+          <div class="meter"><i style="width:0%"></i></div>
+        </div>
+        <div class="annowrap"><div class="anno">
+          <span class="k">Funding card, cap treatment</span>
+          <div class="body"><div class="arow" style="border:0"><span class="al dep">Unresolved</span><div>This card currently shows one shared cap per dependent. If JHHS intends a full cap per parent and dependent relationship, it becomes two meters per dependent and the figures double. The cap treatment is open question 1.</div></div></div>
+        </div></div>
+      </div>
+
+      <div class="pv t-med" style="margin-bottom:28px">
+        <div class="res-h"><h3>Eligible parents</h3><div class="rule"></div></div>
+        <div class="card pad-sm stack-sm">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div><div class="sm b">Maria Alvarez</div><div class="xs mut">Active, full time</div></div>
+            <div style="flex:1 1 auto"></div><span class="stat flat">Eligible</span>
+          </div>
+          <hr class="hr">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div><div class="sm b">David Alvarez</div><div class="xs mut">Active, full time</div></div>
+            <div style="flex:1 1 auto"></div><span class="stat flat">Eligible</span>
+          </div>
+          <p class="xs mut">Eligibility is determined by Johns Hopkins and PlanSource, and refreshed twice weekly. Guild does not change it.</p>
+        </div>
+        <div class="annowrap"><div class="anno">
+          <span class="k">New at Medium</span>
+          <div class="body"><div class="arow" style="border:0"><span class="al add">Added</span><div>This module does not exist today. Every value in it is derived from the eligibility file. It surfaces to the member that Guild has already identified the second eligible parent.</div></div></div>
+        </div></div>
+      </div>
+
+      <div class="res-h"><h3>Resources</h3><div class="rule"></div></div>
+      <a class="rescard" href="#"><span class="ricon">&#9678;</span><span class="rl">Check what&rsquo;s covered</span><span class="arw">&rarr;</span></a>
+      <a class="rescard" href="#"><span class="ricon">?</span><span class="rl">Learn about your benefit</span><span class="arw">&rarr;</span></a>
+      <a class="rescard" href="#"><span class="ricon">&#8635;</span><span class="rl">How tuition reimbursement works</span><span class="arw">&rarr;</span></a>
+
+      <div class="banner bn-info" style="display:block;padding:22px 24px 22px 30px;margin:18px 0">
+        <p class="b" style="margin-bottom:9px">Avoid surprises</p>
+        <p class="sm b" style="margin-bottom:9px">Submit a request before going out of pocket.</p>
+        <ul class="sm" style="padding-left:18px">
+          <li style="margin-bottom:7px">Johns Hopkins can&rsquo;t ensure program coverage if your term isn&rsquo;t approved, as funding availability is subject to change.</li>
+          <li>To confirm your coverage, submit a request no earlier than 60 days before term start.</li>
+        </ul>
+      </div>
+
+      <div class="peachcard">
+        <div class="wm">Guild</div>
+        <p class="h">We&rsquo;d love to know what you think. Tell us about your Guild Experience.</p>
+        <p class="xs">Your response is voluntary and is used to improve our products and services. Responses may be shared with your employer.</p>
+        <p class="sm b" style="margin-top:17px">Share your feedback &rsaquo;</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REQUEST FLOW ==================== -->
+<div class="pv s-flow">
+  <div class="flowhead"><span class="ft">Reimbursement request</span><span class="fx">Save and exit</span></div>
+
+  <div class="flowcols">
+    <div>
+      <div class="rail pv t-low">
+        <div class="s"><span class="rd"></span>Welcome</div>
+        <div class="s"><span class="rd"></span>School name</div>
+        <div class="s"><span class="rd"></span>Program details</div>
+        <div class="s"><span class="rd"></span>Term dates</div>
+        <div class="s on"><span class="rd"></span>Agreements</div>
+        <div class="div"></div><div class="sum">Summary</div>
+      </div>
+      <div class="rail pv t-med">
+        <div class="s"><span class="rd"></span>Welcome</div>
+        <div class="s"><span class="rd"></span>School name</div>
+        <div class="s"><span class="rd"></span>Program details</div>
+        <div class="s"><span class="rd"></span>Term dates</div>
+        <div class="s on new"><span class="rd"></span>Household</div>
+        <div class="s"><span class="rd"></span>Agreements</div>
+        <div class="div"></div><div class="sum">Summary</div>
+      </div>
+      <div class="rail pv t-high">
+        <div class="s"><span class="rd"></span>Welcome</div>
+        <div class="s new"><span class="rd"></span>Student</div>
+        <div class="s"><span class="rd"></span>School name</div>
+        <div class="s"><span class="rd"></span>Program details</div>
+        <div class="s"><span class="rd"></span>Term dates</div>
+        <div class="s"><span class="rd"></span>Agreements</div>
+        <div class="div"></div><div class="sum b">Summary</div>
+      </div>
+      <div class="annowrap"><p class="railkey">A dashed circle marks a step that does not exist in the flow today.</p></div>
+
+      <div class="annowrap">
+        <div class="anno pv t-low">
+          <span class="k">Steps at Low</span>
+          <div class="body"><div class="arow" style="border:0"><span class="al same">Unchanged</span><div>The flow is untouched. Five steps and a summary, exactly as today. Only the wording inside Agreements changes.</div></div></div>
+        </div>
+        <div class="anno pv t-med">
+          <span class="k">Steps at Medium</span>
+          <div class="body"><div class="arow" style="border:0"><span class="al add">One added</span><div>A single Household step between Term dates and Agreements. It is pre filled from the eligibility file, so the member confirms rather than enters, which keeps the added friction to roughly one screen.</div></div></div>
+        </div>
+        <div class="anno pv t-high">
+          <span class="k">Steps at High</span>
+          <div class="body"><div class="arow" style="border:0"><span class="al add">One added</span><div>A Student step near the top, because the parent now chooses which dependent this request is for. The reimbursement split needs no step of its own, since it is derived from eligibility.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- LOW -->
+      <div class="flowcard pv t-low">
+        <div class="prog"><i style="width:86%"></i></div>
+        <div class="reqnote">* required field</div>
+        <div class="flowbody">
+          <h2>Agreements</h2>
+          <p class="lede" style="margin-top:15px">Please read and confirm each statement before continuing.</p>
+          <div style="margin-top:28px">
+            <div class="chkrow"><span class="chkbox">&#10003;</span><span>I confirm that the student named in this request is an eligible dependent, and that any other eligible Johns Hopkins employee submitting for this same dependent is doing so for <b>their own separate share</b> of the benefit, not for a duplicate of this request. *</span></div>
+            <hr class="hr">
+            <div class="chkrow"><span class="chkbox">&#10003;</span><span>I confirm the student named in this request is not also a Johns Hopkins Health System employee participating in the Employee myTuition program. *</span></div>
+            <hr class="hr">
+            <div class="chkrow"><span class="chkbox">&#10003;</span><span>I understand my reimbursement is 50% of eligible tuition and mandatory fees, and that reimbursement is subject to my annual funding limit. *</span></div>
+          </div>
+          <p class="sm" style="margin-top:28px">Questions? Learn more about <a href="#" class="ul">Johns Hopkins&rsquo; policy requirements.</a></p>
+        </div>
+        <div class="flowfoot"><button class="tlink">Previous</button><span class="sp"></span><button class="btn">Next</button></div>
+      </div>
+
+      <!-- MEDIUM -->
+      <div class="flowcard pv t-med">
+        <div class="prog"><i style="width:72%"></i></div>
+        <div class="reqnote">* required field</div>
+        <div class="flowbody">
+          <h2>Who is being reimbursed?</h2>
+          <p class="lede" style="margin-top:15px">We found more than one eligible parent for this student. Confirm the details below.</p>
+          <div class="field"><label for="stud">Student *</label>
+            <select class="inp" id="stud"><option>Sofia Alvarez, born 3/14/2006</option><option>Marcus Alvarez, born 7/2/2008</option></select>
+          </div>
+          <div class="box" style="margin-top:30px">
+            <p class="sm b" style="margin-bottom:15px">Eligible parents for Sofia Alvarez</p>
+            <div style="display:flex;align-items:center;gap:13px;padding:9px 0">
+              <span class="chkbox">&#10003;</span>
+              <div><div class="sm b">Maria Alvarez (you)</div><div class="xs mut">Hopkins ID &bull;&bull;&bull;&bull;4821 &middot; this request</div></div>
+              <div style="flex:1 1 auto"></div><div class="amt" style="font-size:19px">$6,200.00</div>
+            </div>
+            <hr class="hr" style="margin:11px 0">
+            <div style="display:flex;align-items:center;gap:13px;padding:9px 0">
+              <span class="chkbox empty">&#10003;</span>
+              <div><div class="sm b">David Alvarez</div><div class="xs mut">Hopkins ID &bull;&bull;&bull;&bull;9137 &middot; submits separately</div></div>
+              <div style="flex:1 1 auto"></div><div class="amt" style="font-size:19px">$6,200.00</div>
+            </div>
+          </div>
+          <p class="sm" style="margin-top:22px">This came from the eligibility file Johns Hopkins sends us. If it looks wrong, <a href="#" class="ul">contact Guild support</a> before continuing.</p>
+          <div class="banner bn-info" style="margin-top:28px"><div class="sm">David uploaded the tuition bill and transcript for this term on 8/22. We&rsquo;ll reuse them, so you only need to add your own proof of payment.</div></div>
+        </div>
+        <div class="flowfoot"><button class="tlink">Previous</button><span class="sp"></span><button class="btn">Next</button></div>
+      </div>
+
+      <!-- HIGH -->
+      <div class="flowcard pv t-high">
+        <div class="prog"><i style="width:100%"></i></div>
+        <div class="flowbody">
+          <h2>Summary</h2>
+          <p class="lede" style="margin-top:15px">Review your request before submitting. Both parents&rsquo; reimbursements are created from this single submission.</p>
+          <dl class="dl" style="margin-top:28px">
+            <div class="r"><dt>Student</dt><dd>Sofia Alvarez</dd></div>
+            <div class="r"><dt>School</dt><dd>Towson University</dd></div>
+            <div class="r"><dt>Program</dt><dd>B.S. Nursing</dd></div>
+            <div class="r"><dt>Term dates</dt><dd>Aug 24 to Dec 18, 2026</dd></div>
+            <div class="r"><dt>Eligible tuition and mandatory fees</dt><dd class="amt" style="font-size:18px">$12,400.00</dd></div>
+            <div class="r"><dt>Documents</dt><dd>3 files</dd></div>
+          </dl>
+          <p class="cap" style="margin:30px 0 11px">Reimbursement split</p>
+          <div class="split">
+            <div class="p me"><div class="who">Maria Alvarez (you)</div><div class="hid">Hopkins ID &bull;&bull;&bull;&bull;4821</div><div class="val">$6,200.00</div><div class="n">50% reimbursement<br>Paid on Maria&rsquo;s paycheck</div></div>
+            <div class="p"><div class="who">David Alvarez</div><div class="hid">Hopkins ID &bull;&bull;&bull;&bull;9137</div><div class="val">$6,200.00</div><div class="n">50% reimbursement<br>Paid on David&rsquo;s paycheck</div></div>
+          </div>
+          <div class="box" style="margin-top:24px"><p class="sm">David will be notified that this request covers his share. He does not need to submit anything.</p></div>
+        </div>
+        <div class="flowfoot"><button class="tlink">Previous</button><span class="sp"></span><button class="btn">Submit request</button></div>
+      </div>
+
+      <div class="annowrap">
+        <div class="anno pv t-low">
+          <span class="k">Low tier, Agreements step</span>
+          <div class="body">
+            <div class="arow"><span class="al chg">Changed</span><div>The first checkbox. Today&rsquo;s live wording states that no other JHHS employee is submitting for the same dependent, which becomes false by design under all three tiers. The wording above permits a second parent&rsquo;s separate share while still ruling out a duplicate of the same claim.</div></div>
+            <div class="arow"><span class="al same">Unchanged</span><div>The step itself, its position in the flow, and the other two attestations.</div></div>
+            <div class="arow"><span class="al ops">Ops lift</span><div>None from this screen directly. The load sits behind it, in the manual reconciliation that has to happen before either request is paid.</div></div>
+          </div>
+        </div>
+        <div class="anno pv t-med">
+          <span class="k">Medium tier, Household step</span>
+          <div class="body">
+            <div class="arow"><span class="al add">Added</span><div>The entire step. It surfaces the second eligible parent, the split, and the shared documents in one place.</div></div>
+            <div class="arow"><span class="al same">Unchanged</span><div>Everything else in the flow. The member still moves through the same steps in the same order.</div></div>
+            <div class="arow"><span class="al ops">Ops lift</span><div>This step confirms rather than collects. Every value is derived from data Guild already receives twice weekly, so the member does not type a Hopkins ID or name a second parent, and JHHS is not asked to maintain a list.</div></div>
+          </div>
+        </div>
+        <div class="anno pv t-high">
+          <span class="k">High tier, Summary step</span>
+          <div class="body">
+            <div class="arow"><span class="al chg">Changed</span><div>The summary now describes a household outcome rather than an individual one, and submitting creates two payment obligations rather than one.</div></div>
+            <div class="arow"><span class="al add">Added</span><div>The reimbursement split block, and the notification to the second parent that their share is already covered.</div></div>
+            <div class="arow"><span class="al ops">Ops lift</span><div>None recurring for Guild. The work moves into the build and into one conversation with JHHS payroll about receiving two payment records for a single expense.</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="foot"><div class="in">Guild</div></div>
+
+<div class="disclaim">
+Illustrative prototype for the JHHS dependents scoping engagement. All names, IDs, dollar figures and documents are fabricated, and no member data is represented. Layout, chrome, type hierarchy, progress and step patterns are matched to the live Guild reimbursement product. ABC Arizona Flare and ABC Helveesti are substituted with fallback faces outside the Guild environment, so letterforms and weights differ from production. Upload and submission counts describe a household with two eligible parents and one dependent, for a single term. Not a commitment to scope, design or delivery.
+</div>
+
+<script>
+function wire(id, attr){
+  var seg = document.getElementById(id);
+  if(!seg) return;
+  seg.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){
+      seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      document.body.setAttribute('data-'+attr, b.getAttribute('data-'+attr));
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+}
+wire('tierseg','tier'); wire('scrseg','screen'); wire('acctseg','acct');
+var nb=document.getElementById('notesBtn');
+nb.addEventListener('click',function(){
+  document.body.classList.toggle('notes');
+  nb.classList.toggle('on',document.body.classList.contains('notes'));
+});
+</script>
+</body>
+</html>
